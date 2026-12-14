@@ -1,6 +1,14 @@
+import os
+
+# Default to CPU: for this small model/dataset, CPU is faster than GPU
+# (GPU kernel-launch/sync overhead outweighs the tiny amount of compute).
+# Set USE_GPU=1 in the environment to run on the GPU instead.
+if os.environ.get('USE_GPU', '0') != '1':
+    os.environ['CUDA_VISIBLE_DEVICES'] = '-1'
+
 from keras.models import Sequential
 from keras.layers import Embedding, Flatten, Dense
-from keras.preprocessing.text import Tokenizer
+from keras.src.legacy.preprocessing.text import Tokenizer
 from keras.utils import pad_sequences
 from keras.utils import pad_sequences
 from scikeras.wrappers import KerasClassifier
@@ -59,7 +67,7 @@ def splitData(padded_sequences, results):
 def createModel(optimizer='adam', output_dim=5, activation='sigmoid'):
     # Define the model architecture
     model = Sequential()
-    model.add(Embedding(input_dim=1000, output_dim=output_dim, input_length=500, input_length=500))
+    model.add(Embedding(input_dim=1000, output_dim=output_dim, input_length=500))
     model.add(Flatten())
     model.add(Dense(1, activation=activation))
 
@@ -94,11 +102,11 @@ def trainModel(model, X_train, y_train, X_test, y_test, training=1, optimizer='a
 
     return y_pred
 
-# def createConfusionMatrix(y_test, y_pred):
-#     cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
-#     disp = ConfusionMatrixDisplay(cm, display_labels=['doesnt halt', 'halts'])
-#     disp.plot(cmap=plt.cm.Reds)
-#     plt.show()
+def createConfusionMatrix(y_test, y_pred):
+    cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
+    disp = ConfusionMatrixDisplay(cm, display_labels=['doesnt halt', 'halts'])
+    disp.plot(cmap=plt.cm.Reds)
+    plt.show()
 
 def seePredictions(X_test, y_test, y_pred,  tokenizer):
 
@@ -135,7 +143,7 @@ def main():
     y_pred = trainModel(model, X_train, y_train, X_test, y_test, optimizer='rmsprop', epochs=200, batch_size=64)
     createConfusionMatrix(y_test, y_pred)
     # createConfusionMatrix(y_train, y_pred)
-    # seePredictions(X_test, y_test, y_pred, tokenizer)
+    seePredictions(X_test, y_test, y_pred, tokenizer)
 
 if __name__ == '__main__':
     main()
@@ -167,6 +175,6 @@ if __name__ == '__main__':
     # grid = GridSearchCV(model, param_grid, cv=3, verbose=1, scoring='accuracy', n_jobs=-1)
     # grid.fit(X, Y)
 
-    print(grid.best_params_)
-    print(grid.best_score_)
-    print(grid.best_estimator_)
+    # print(grid.best_params_)
+    # print(grid.best_score_)
+    # print(grid.best_estimator_)
